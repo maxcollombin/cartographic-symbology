@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Rondane overview map",
-    "abstract": "A map of the area around Rondane, Norway, from several N50 Kartdata layers and the elevation model"
+    "description": "A map of the area around Rondane, Norway, from several N50 Kartdata layers and the elevation model"
   },
   "stylingRules": [
     {
@@ -37,7 +37,9 @@
               ],
               "font": {
                 "face": "Tahoma",
-                "size": 14,
+                "size": {
+                  "pt": 14
+                },
                 "outline": {
                   "size": 3,
                   "opacity": 0.75,
@@ -433,13 +435,7 @@
                 ]
               },
               {
-                "op": "=",
-                "args": [
-                  {
-                    "property": "marked"
-                  },
-                  true
-                ]
+                "property": "marked"
               }
             ]
           },
@@ -508,7 +504,9 @@
                   },
                   "font": {
                     "face": "Times New Roman",
-                    "size": 12,
+                    "size": {
+                      "pt": 12
+                    },
                     "italic": true,
                     "color": "papayaWhip",
                     "outline": {
@@ -592,7 +590,9 @@
                   },
                   "font": {
                     "face": "Tahoma",
-                    "size": 12,
+                    "size": {
+                      "pt": 12
+                    },
                     "outline": {
                       "color": "white",
                       "size": 3.5,

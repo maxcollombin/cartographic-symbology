@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Styling line vector features",
-    "abstract": "Basic vector features styling (lines): roads in Sel, Norway (N50 Kartdata), colored by road class"
+    "description": "Basic vector features styling (lines): roads in Sel, Norway (N50 Kartdata), colored by road class"
   },
   "stylingRules": [
     {
@@ -33,7 +33,7 @@
                 "op": "=",
                 "args": [
                   {
-                    "sysId": "dataLayer.featuresGeometryDimensions"
+                    "sysId": "dataLayer.featuresGeometryDimension"
                   },
                   1
                 ]

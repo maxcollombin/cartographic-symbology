@@ -1,7 +1,7 @@
 [[rc-cscss]]
 == Requirements Class "Cartographic Symbology Cascading Style Sheets"
 
-This requirements class defines an encoding for the Styles and Symbology Logical Model inspired from Web Cascading Style Sheets (CSS) and other CSS-like cartographic symbology encodings.
+This requirements class defines an encoding for the Cartographic Symbology Logical Model inspired from Web Cascading Style Sheets (CSS) and other CSS-like cartographic symbology encodings.
 The primary objective of this encoding is expressiveness so as to facilitate hand-edition by cartographers.
 Parsing this encoding requires a custom parser.
 
@@ -23,6 +23,32 @@ Because later rules allow to override earlier ones, this cascading allows to app
 === Comments
 
 A style sheet can also contain comments either using C-style multi-line comments (between `/\*` and `*/`) or C++-style single-line comments (starting with `//`).
+
+=== Metadata
+
+A style sheet can start with metadata lines, before its variables and styling rules. Each line is a dot (`.`), a name, and a value as a text literal (see <<cscss-text-literals>>). The line sets the Metadata property of the Style given in the following table. A property that has several values takes one line per value.
+
+.Metadata lines
+[width="90%",options="header"]
+|===
+| Line            | Metadata property | Values
+| `.id`           | `id`              | One line
+| `.title`        | `title`           | One line
+| `.description`  | `description`     | One line
+| `.author`       | `authors`         | One line per author
+| `.keyword`      | `keywords`        | One line per keyword
+| `.geoDataClass` | `geoDataClasses`  | One line per GeoDataClass URI
+|===
+
+For example, these lines set a title and three keywords, which are `"keywords": [ "Protected area", "National park", "Norway" ]` in CartoSym-JSON:
+
+[source,cscss]
+----
+.title 'Protected areas by class'
+.keyword 'Protected area'
+.keyword 'National park'
+.keyword 'Norway'
+----
 
 === Styling Rules and Symbolizers
 
@@ -83,6 +109,37 @@ However, a number of extensions are introduced to cover the full range of capabi
 
 The first such extension is that in the context of a symbolizer property value, expressions are not limited to boolean predicates being
 evaluated as true or false, but can return any type of values such as numerical, text, or complex values, including geometry.
+
+[[cscss-text-literals]]
+==== Text literals
+
+A text literal is enclosed within single quotes (`'`). It can be split into several quoted parts separated by whitespace, for example to spread a long description over several lines. The parts are joined as they are, with nothing added between them: `'a' 'b'` is the text `ab`, and `'a ' 'b'` is the text `a b`.
+
+[[cscss-operator-priority]]
+==== Operator priority
+
+The operators of an expression are applied in the following order, from the highest priority to the lowest.
+Operators of the same priority are applied from left to right, except `? :`, which groups to the right.
+Parentheses change the order.
+
+[cols="1,4,2"]
+|===
+|Priority |Operators |Notes
+
+|1 |member access `.`, indexing `[ ]` |
+|2 |`^` |
+|3 |negation `-` |`-a ^ 2` is `-(a ^ 2)`, and `-2 ^ 2` is -4 (see <<cscss-tuples-sign,below>>)
+|4 |`*`, `/`, `div`, `%` |
+|5 |`+`, `-` (addition, subtraction) |
+|6 |`=`, `<>`, `<`, `+<=+`, `>`, `>=`, `in`, `not in`, `like`, `not like`, `is`, `is not` |All the comparisons have the same priority
+|7 |`between`, `not between` |The bounds are numeric literals, identifiers, function calls or variables, combined with arithmetic operators; logical operators need parentheses
+|8 |`not` |
+|9 |`and` |
+|10 |`or` |
+|11 |`? :` |Groups to the right
+|===
+
+For example, `a is not null and b = 1` is `(a is not null) and (b = 1)`, and `a + 1 > 2 * b or c` is `((a + 1) > (2 * b)) or c`.
 
 ==== Instance expressions
 
@@ -179,7 +236,12 @@ The following are some equivalent examples of valid definitions where a polygon 
    POINT(coordinates: 0 40)
   ) )`
 
-The element of tuples can be either numeric literals or identifiers.
+Each element of a tuple is an identifier, a variable (as in `position: @dx @dy`), a hexadecimal color such as `#ff0000`, or a number, which can have a sign and a unit, as in `-50 pc`.
+
+[[cscss-tuples-sign]]
+A `+` or `-` directly before a number, where a value is expected, is the sign of that number: `-1` is one constant, the number -1, and not an operation on 1. So `[a=-1]` compares `a` with the number -1, which is `-1` in CartoSym-JSON, and `position:-4 2` is the point (-4, 2). A `-` that follows whitespace and comes directly before a number is also the sign of that number, which then starts a new element of the tuple, as in CSS: `position: 10 -4` is the point (10, -4). With whitespace after the `-`, as in `10 - 4`, or none before it, as in `10-4`, the `-` is a subtraction. In the grammar, the token `NEGATIVE_NUMERIC_LITERAL` makes this distinction. A `+` is only allowed as the sign of a number, as in CQL2: `+1` is the number 1, while `+x` and `+(1)` are not valid.
+
+When the base of `^` is a number with a `-` sign, the sign applies to the result, as a negation would: `-2 ^ 2` is -4, just as `-b ^ 2` is -4 when `b` is 2. A converter writes it to CartoSym-JSON as `{"op": "-", "args": [{"op": "^", "args": [2, 2]}]}`. To raise a negative number to a power, write it in parentheses: `(-2) ^ 2` is 4.
 
 The classes defined in this Standard that can be encoded as tuples are:
 
@@ -213,6 +275,10 @@ The following are equivalent example definitions where a _TextAligment_ is expec
 The following abbreviations are used, following a value, to qualify it with a unit of measure.
 These are mainly used for _UnitPoint_ coordinates, as well as with distance value such as those specified for Shape graphics e.g., the radius of a circle.
 
+An abbreviation is a unit only when it follows a number (`10 m`, `2 px`).
+Elsewhere it is an identifier like any other, so a property or a data layer can be named `m`, `mm` or `pt` without quotes.
+The CQL2-Text keywords, such as `in`, remain reserved: a property with such a name is written between double quotes.
+
 .Units of measure abbreviations
 [width="90%",options="header"]
 |===
@@ -222,7 +288,7 @@ These are mainly used for _UnitPoint_ coordinates, as well as with distance valu
 | feet         | ft            | Real-world unit (0.3048 m)
 | percent      | pc            | Relative value whose meaning depends on context e.g., Image's _hotSpot_, _scaling_.
 | points       | pt            | One point is equal to 1/72 inch (0.3528 mm).
-| em           | em            | One em is equal to the target's selected or default font point size.
+| em           | em            | One em is equal to the target's selected or default font size.
 | screenInches | inch          | Display unit (25.4 mm); see http://docs.ogc.org/DRAFTS/20-058.html#rc_display-resolution[OGC _API - Maps_ "Display Resolution" requirements class] (`mm-per-pixel`) which defaults to 0.28 mm/pixel (~90.7142857 pixels/inch).
 | screenCM     | cm            | Display unit (10 mm); see http://docs.ogc.org/DRAFTS/20-058.html#rc_display-resolution[OGC _API - Maps_ "Display Resolution" requirements class] (`mm-per-pixel`) which defaults to 0.28 mm/pixel (0.028 cm/pixel).
 | screenMM     | mm            | Display unit; see http://docs.ogc.org/DRAFTS/20-058.html#rc_display-resolution[OGC _API - Maps_ "Display Resolution" requirements class] (`mm-per-pixel`) which defaults to 0.28 mm/pixel.
@@ -483,7 +549,7 @@ The following token definitions for ANTLR4 can be used to generate a lexer for t
 
 [source,options="unnumbered"]
 ----
-include::../schemas/CartoSym-CSS-Lexer.g4[]
+include::../schemas/CartoSymCSSLexer.g4[]
 ----
 
 === BNF grammar definition
@@ -492,7 +558,7 @@ The following grammar for ANTLR4 can be used to generate a parser for the encodi
 
 [source,options="unnumbered"]
 ----
-include::../schemas/CartoSym-CSS-Grammar.g4[]
+include::../schemas/CartoSymCSSParser.g4[]
 ----
 
 include::../requirements/rc-cscss.adoc[]

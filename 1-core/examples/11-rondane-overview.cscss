@@ -1,5 +1,5 @@
 .title 'Rondane overview map'
-.abstract 'A map of the area around Rondane, Norway, from several N50 Kartdata layers and the elevation model'
+.description 'A map of the area around Rondane, Norway, from several N50 Kartdata layers and the elevation model'
 
 { visibility: false; }
 
@@ -13,7 +13,7 @@ Municipalities
    label: { elements: [ Text { text: name,
                                alignment: center middle,
                                font: { face: 'Tahoma',
-                                       size: 14,
+                                       size: 14 pt,
                                        outline: { size: 3,
                                                   opacity: 0.75,
                                                   color: white }
@@ -103,7 +103,7 @@ Roads
       visibility: true;
       stroke: { width: 0.5, color : gray };
    }
-   [class = 'path'][marked = true]
+   [class = 'path'][marked]
    {
       visibility: true;
       stroke: { width: 0.5, color : #c42e31, dashPattern: [ 3, 2 ] };
@@ -122,7 +122,7 @@ ProtectedAreas
       label: { elements: [ Text {
                      text: name,
                      font: { face: 'Times New Roman',
-                     size: 12,
+                     size: 12 pt,
                      italic: true,
                      color: papayaWhip,
                      outline: { size: 3,
@@ -149,7 +149,7 @@ Places
          Text { text: name,
                 position: 10 4,
                 font: { face: 'Tahoma',
-                        size: 12,
+                        size: 12 pt,
                         outline: { color: white,
                                    size: 3.5,
                                    opacity: 0.75 }
